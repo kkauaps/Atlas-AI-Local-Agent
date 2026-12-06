@@ -7,6 +7,7 @@ import { SceneFx } from "./components/Motion";
 import { Grain, Vignette } from "./components/Layers";
 import { Captions } from "./components/Captions";
 import { Dust, LightLeaks } from "./fx";
+import { ModeCtx } from "./alt";
 import { C1Fold, C1Macro, C1Stack, C1Space, C1Moon, C1Record, C2Planet, C2Inside, C2Lab, C2Bottle, Outro } from "./Scenes";
 
 const useFonts = () => {
@@ -29,11 +30,11 @@ const w = wordFrame;
 export const CUTS = [0, w(0, "uma", 1) - 4, w(0, "com", 0) - 4, w(0, "com", 2) - 4, w(0, "quarenta", 1) - 8, w(0, "mas") - 4, segStart(1) - 4, w(1, "la") - 4, w(1, "isso") - 8, w(1, "em", 2) - 4, segStart(2) - 4, TOTAL];
 const SCENES: React.FC<any>[] = [C1Fold, C1Macro, C1Stack, C1Space, C1Moon, C1Record, C2Planet, C2Inside, C2Lab, C2Bottle, Outro];
 
-export const Main: React.FC = () => {
+export const Main: React.FC<{ mode: "2d" | "3d" }> = ({ mode }) => {
   useFonts();
   const voEnd = sec(VOICE_END + theme.voOffset);
   return (
-    <AbsoluteFill style={{ background: theme.colors.bg }}>
+    <ModeCtx.Provider value={mode}><AbsoluteFill style={{ background: theme.colors.bg }}>
       {SCENES.map((S, i) => (
         <Sequence key={i} from={CUTS[i]} durationInFrames={CUTS[i + 1] - CUTS[i]}>
           <SceneFx first={i === 0} last={i === SCENES.length - 1}><S start={CUTS[i]} /></SceneFx>
@@ -59,6 +60,6 @@ export const Main: React.FC = () => {
       <Sfx at={w(1, "dispararam") - 2} src="hum" vol={0.24} dur={90} />
       <Sfx at={w(1, "minusculos") - 2} src="shimmer" vol={0.2} dur={90} />
       <Sfx at={w(2, "comenta") - 3} src="pop" vol={0.18} />
-    </AbsoluteFill>
+    </AbsoluteFill></ModeCtx.Provider>
   );
 };
