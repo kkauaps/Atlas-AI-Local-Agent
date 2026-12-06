@@ -126,22 +126,53 @@ export const Inside3D: React.FC<{ t: number; open: number; form: number; fall: n
   </Canvas3D>;
 };
 export const Lab3D: React.FC<{ t: number; fire: number; form: number }> = ({ t, fire, form }) => {
-  const pulse = fire > 0 ? 0.6 + 0.4 * Math.abs(Math.sin(t * 22)) : 0;
-  return <Canvas3D pos={[0.05, 1.5, 6.2]} tgt={[0.05, 0.35, 0]} fov={38} bg="#070b1a"><Lights3 />
-    <mesh position={[0, -0.02, 0]}><boxGeometry args={[6, 0.04, 3]} /><meshStandardMaterial color="#1e293b" /></mesh>
-    <mesh position={[-0.75, 0.35, 0]}><boxGeometry args={[0.8, 0.5, 0.6]} /><meshStandardMaterial color="#2b3a5e" metalness={0.4} roughness={0.4} /></mesh>
-    <mesh position={[-0.27, 0.4, 0]} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[0.08, 0.1, 0.18, 24]} /><meshStandardMaterial color="#94a3b8" metalness={0.7} roughness={0.3} /></mesh>
-    {fire > 0 && <><mesh position={[0.32, 0.4, 0]} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[0.02, 0.02, 1.0, 12]} /><meshBasicMaterial color="#ff3d5a" transparent opacity={pulse} toneMapped={false} /></mesh>
-      <Glow pos={[0.85, 0.4, 0.1]} size={0.9 * pulse + 0.3} color="#ff8fa0" opacity={0.9} /></>}
-    <mesh position={[0.9, 0.4, 0]}><boxGeometry args={[0.26, 0.26, 0.26]} /><meshStandardMaterial color="#dbeafe" transparent opacity={0.4} roughness={0.1} /></mesh>
-    <mesh position={[0.9, 0.14, 0]}><cylinderGeometry args={[0.04, 0.04, 0.22, 12]} /><meshStandardMaterial color="#475569" /></mesh>
-    {Array.from({ length: 8 }).map((_, i) => form > i / 8 && <D3 key={i} pos={[0.9 + (R(`lx${i}`) - 0.5) * 0.18, 0.4 + (R(`ly${i}`) - 0.5) * 0.18, (R(`lz${i}`) - 0.5) * 0.22]} s={0.022} rot={t * 3 + i} />)}
+  const pulse = fire > 0 ? 0.65 + 0.35 * Math.abs(Math.sin(t * 22)) : 0;
+  return <Canvas3D pos={[0.9 + Math.sin(t * 0.3) * 0.15, 1.1, 4.3]} tgt={[0, 1.05, 0]} fov={40} bg="#060914">
+    <ambientLight intensity={0.3} /><directionalLight position={[2, 4, 3]} intensity={2.2} color="#e8f0ff" /><directionalLight position={[-3, 2, -2]} intensity={1.8} color="#a78bfa" />
+    <pointLight position={[0.4, 0.5, 0.6]} intensity={fire * 5} distance={3} color="#ff6b81" />
+    <mesh position={[0, 0, 0]}><cylinderGeometry args={[0.9, 0.9, 0.04, 64]} /><meshStandardMaterial color="#1e2638" metalness={0.4} roughness={0.4} /></mesh>
+    <mesh position={[0, 0.022, 0]} rotation={[-Math.PI / 2, 0, 0]}><ringGeometry args={[0.85, 0.88, 64]} /><meshBasicMaterial color="#22d3ee" /></mesh>
+    <group position={[0, 1.55, 0]}>
+      <mesh><boxGeometry args={[0.8, 0.42, 0.6]} /><meshStandardMaterial color="#2b3a5e" metalness={0.5} roughness={0.35} /></mesh>
+      <mesh position={[0, 0.23, 0]}><boxGeometry args={[0.82, 0.04, 0.62]} /><meshStandardMaterial color="#22d3ee" emissive="#22d3ee" emissiveIntensity={0.6} /></mesh>
+      <mesh position={[0, -0.29, 0]}><cylinderGeometry args={[0.12, 0.09, 0.16, 32]} /><meshStandardMaterial color="#cbd5e1" metalness={0.8} roughness={0.2} /></mesh>
+      <mesh position={[0, -0.375, 0]} rotation={[Math.PI / 2, 0, 0]}><circleGeometry args={[0.07, 32]} /><meshBasicMaterial color={fire > 0 ? "#ff4d6d" : "#3b0d18"} toneMapped={false} side={2} /></mesh>
+      {[-0.25, -0.1, 0.05].map((x, i) => <mesh key={i} position={[x, 0.02, 0.305]}><sphereGeometry args={[0.025, 12, 8]} /><meshBasicMaterial color={Math.sin(t * 6 + i) > 0 ? "#4ade80" : "#14532d"} /></mesh>)}
+      <mesh position={[0.22, 0.02, 0.305]}><boxGeometry args={[0.22, 0.07, 0.01]} /><meshBasicMaterial color="#0f172a" /></mesh>
+      <mesh position={[0.22 - 0.1 + 0.1 * (0.3 + 0.7 * fire), 0.02, 0.312]}><boxGeometry args={[0.2 * (0.3 + 0.7 * fire), 0.04, 0.01]} /><meshBasicMaterial color="#f43f5e" /></mesh>
+      <mesh position={[0, 0.55, 0]}><cylinderGeometry args={[0.03, 0.03, 0.7, 12]} /><meshStandardMaterial color="#475569" /></mesh>
+    </group>
+    {fire > 0 && <><mesh position={[0, 0.92, 0]}><cylinderGeometry args={[0.018, 0.018, 0.5, 12]} /><meshBasicMaterial color="#ff3d5a" transparent opacity={pulse} toneMapped={false} /></mesh>
+      <mesh position={[0, 0.92, 0]}><cylinderGeometry args={[0.05, 0.05, 0.5, 12]} /><meshBasicMaterial color="#ff7a8f" transparent opacity={pulse * 0.25} toneMapped={false} /></mesh>
+      <Glow pos={[0, 0.66, 0.1]} size={0.7 * pulse + 0.3} color="#ff9fb0" opacity={0.9} /></>}
+    <group position={[0, 0.5, 0]} rotation={[0.25, t * 0.4, 0]}>
+      <mesh><boxGeometry args={[0.3, 0.3, 0.3]} /><meshStandardMaterial color="#e0f2fe" transparent opacity={0.35} roughness={0.05} depthWrite={false} /></mesh>
+      {Array.from({ length: 10 }).map((_, i) => form > i / 10 && <D3 key={i} pos={[(R(`lx${i}`) - 0.5) * 0.2, (R(`ly${i}`) - 0.5) * 0.2, (R(`lz${i}`) - 0.5) * 0.2]} s={0.028} rot={t * 3 + i} />)}
+    </group>
+    <mesh position={[0, 0.17, 0]}><cylinderGeometry args={[0.04, 0.07, 0.32, 16]} /><meshStandardMaterial color="#64748b" metalness={0.6} roughness={0.3} /></mesh>
+    {form > 0.2 && <Glow pos={[0, 0.5, 0.1]} size={0.6} color="#7dd3fc" opacity={0.6 * form} />}
+  </Canvas3D>;
+};
+export const IntroPair3D: React.FC<{ t: number }> = ({ t }) => (
+  <Canvas3D pos={[0, 0, 6.2]} tgt={[0, 0, 0]} fov={44}><Stars /><Lights3 />
+    <MoonBody pos={[-0.5, 0.55, 0]} r={0.34} spin={t * 0.1} />
+    <mesh position={[-0.5, -0.55, 0]}><boxGeometry args={[0.022, 1.85, 0.022]} /><meshBasicMaterial color="#fff" /></mesh>
+    <group position={[0.5, -0.35, 0]}><NeptuneMesh r={0.4} spin={t * 0.25} /></group>
+    {Array.from({ length: 8 }).map((_, i) => <D3 key={i} pos={[0.5 + Math.cos(i * 0.785 + t * 0.7) * 0.6, -0.35 + Math.sin(i * 0.785 + t * 0.7) * 0.6, 0.3]} s={0.033} rot={t + i} />)}
+  </Canvas3D>
+);
+export const Trans3D: React.FC<{ t: number; t0: number }> = ({ t, t0 }) => {
+  const p = Math.min(1, Math.max(0, (t - t0) / 4.5)); const e = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+  return <Canvas3D pos={[-2.2 + 4.4 * e, 0.2, 4.4]} tgt={[-2.2 + 4.4 * e, 0, 0]} fov={42}><Stars /><Lights3 />
+    <MoonBody pos={[-2.2, 0, 0]} r={0.45} spin={t * 0.1} />
+    <group position={[2.2, -0.05, 0]}><NeptuneMesh r={0.75} spin={t * 0.2} /></group>
+    {Array.from({ length: 30 }).map((_, i) => <mesh key={i} position={[(R(`tx${i}`) - 0.5) * 8, (R(`ty${i}`) - 0.5) * 4, -1 - R(`tz${i}`) * 3]} scale={[0.4 + e * 1.6 * Math.sin(p * Math.PI), 0.01, 0.01]}><boxGeometry args={[0.3, 1, 1]} /><meshBasicMaterial color="#cbd5e1" transparent opacity={0.5 * Math.sin(p * Math.PI)} /></mesh>)}
   </Canvas3D>;
 };
 const bottleGeo = (() => { const pts = [[0, -1.1], [0.42, -1.1], [0.48, -1.0], [0.48, 0.35], [0.36, 0.6], [0.16, 0.85], [0.14, 1.05], [0, 1.05]].map(([x, y]) => new THREE.Vector2(x, y)); return new THREE.LatheGeometry(pts, 64); })();
 export const Bottle3D: React.FC<{ t: number; form: number }> = ({ t, form }) => {
   const ds = useMemo(() => Array.from({ length: 30 }).map((_, i) => [(R(`bx${i}`) - 0.5) * 0.6, -1 + R(`by${i}`) * 1.3, (R(`bz${i}`) - 0.5) * 0.6] as V3), []);
-  return <Canvas3D pos={[0, 0.1, 5.6]} tgt={[0, -0.05, 0]} fov={40}><Stars /><Lights3 />
+  return <Canvas3D pos={[0, 0.0, 6.6]} tgt={[0, 0.05, 0]} fov={40}><Stars /><Lights3 />
     <group rotation={[0, t * 0.4, Math.sin(t * 0.8) * 0.05]}>
       <mesh geometry={bottleGeo}><meshStandardMaterial color="#bfe6ff" transparent opacity={0.28} roughness={0.05} side={THREE.DoubleSide} depthWrite={false} /></mesh>
       <mesh position={[0, 1.12, 0]}><cylinderGeometry args={[0.16, 0.16, 0.14, 32]} /><meshStandardMaterial color="#2563eb" /></mesh>

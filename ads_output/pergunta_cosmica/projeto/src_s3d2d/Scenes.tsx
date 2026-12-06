@@ -55,15 +55,15 @@ export const C1Fold: React.FC<P> = ({ start }) => {
     </Canvas3D>)}
     <Title top={200}>
       <Rise at={start + 4} start={start}><div style={big()}>DOBRE UM PAPEL</div></Rise>
-      <Rise at={W(0, "quarenta") - 3} start={start} cfg={theme.spring.bouncy}><Shine at={W(0, "quarenta")} start={start}><div style={big(Y, 110)}>42 VEZES</div></Shine></Rise>
+      <Rise at={W(1, "quarenta") - 3} start={start} cfg={theme.spring.bouncy}><Shine at={W(1, "quarenta")} start={start}><div style={big(Y, 110)}>42 VEZES</div></Shine></Rise>
     </Title>
-    <Tag at={W(0, "lua") - 3} start={start} top={1180} bg={Y} size={64}>E ELE CHEGA À LUA</Tag>
+    <Tag at={W(1, "lua") - 3} start={start} top={1180} bg={Y} size={64}>E ELE CHEGA À LUA</Tag>
   </AbsoluteFill>;
 };
 /* 2. edge of one sheet, then a second sheet lands on top: x2 */
 export const C1Macro: React.FC<P> = ({ start }) => {
   const t = useT(start);
-  const drop = interpolate(t, [wordT(0, "dobra") - 0.3, wordT(0, "dobra") + 0.4], [1, 0], { ...cl, easing: Easing.out(Easing.bounce) });
+  const drop = interpolate(t, [wordT(1, "dobra") - 0.3, wordT(1, "dobra") + 0.4], [1, 0], { ...cl, easing: Easing.out(Easing.bounce) });
   return <AbsoluteFill>
     {use2d() ? <Macro2D t={t} drop={drop} /> : (
     <Canvas3D pos={[2.4, 0.5, 2.6]} tgt={[0, 0.1, 0]} fov={30}><Stars /><Lights />
@@ -71,15 +71,15 @@ export const C1Macro: React.FC<P> = ({ start }) => {
       <mesh position={[0, 0.15 + drop * 1.4, 0]}><boxGeometry args={[3, 0.1, 2]} />{paper("#ffffff")}</mesh>
     </Canvas3D>)}
     <Title top={200}><Rise at={start + 4} start={start}><div style={big()}>UMA FOLHA:</div><div style={big(Y, 100)}>0,1 mm</div></Rise></Title>
-    <Tag at={W(0, "dobra") + 4} start={start} top={1180} bg={Y} size={64}>A CADA DOBRA: × 2</Tag>
+    <Tag at={W(1, "dobra") + 4} start={start} top={1180} bg={Y} size={64}>A CADA DOBRA: × 2</Tag>
   </AbsoluteFill>;
 };
 /* 3. the stack grows next to a notebook */
 export const C1Stack: React.FC<P> = ({ start }) => {
   const t = useT(start);
-  const n = interpolate(t, [start / 30, wordT(0, "sete"), wordT(0, "dez"), wordT(0, "centimetros")], [2, 7, 7, 10], { ...cl, easing: eio });
+  const n = interpolate(t, [start / 30, wordT(1, "sete"), wordT(1, "dez"), wordT(1, "centimetros")], [2, 7, 7, 10], { ...cl, easing: eio });
   const hv = 1.3 * Math.pow(2, n - 10), nbH = 1.3 * Math.pow(2, 7 - 10);
-  const nb = useAbsSpring(W(0, "caderno") - 4, start);
+  const nb = useAbsSpring(W(1, "caderno") - 4, start);
   return <AbsoluteFill>
     {use2d() ? <Stack2D t={t} n={n} nb={nb} /> : (
     <Canvas3D pos={[3.4, 2.4, 5.0]} tgt={[-0.1, 0.6, 0]} fov={36}><Stars /><Lights /><Floor />
@@ -94,7 +94,7 @@ export const C1Stack: React.FC<P> = ({ start }) => {
 /* 4. a thin column rising from the Earth's surface past the edge of space */
 export const C1Space: React.FC<P> = ({ start }) => {
   const t = useT(start);
-  const n = interpolate(t, [start / 30, wordT(0, "quilometro"), wordT(0, "trinta"), wordT(0, "espaco")], [11, 23, 23, 30], { ...cl, easing: eio });
+  const n = interpolate(t, [start / 30, wordT(1, "quilometro"), wordT(1, "trinta"), wordT(1, "espaco")], [11, 23, 23, 30], { ...cl, easing: eio });
   const hv = 0.02 + 0.55 * Math.max(0, Math.pow(2, n - 30)); // 100 km line at 0.5
   return <AbsoluteFill>
     {use2d() ? <Space2D t={t} n={n} /> : (
@@ -104,14 +104,14 @@ export const C1Space: React.FC<P> = ({ start }) => {
       <mesh position={[0, 1.5, 0.21]}><boxGeometry args={[3.2, 0.006, 0.006]} /><meshBasicMaterial color="#a78bfa" /></mesh>
     </Canvas3D>)}
     <Title top={200}><Rise at={start + 4} start={start}><div style={big()}>ELA NÃO PARA</div><div style={big(Y)}>DE CRESCER</div></Rise></Title>
-    <Tag at={W(0, "fronteira") - 4} start={start} top={720} bg="#a78bfa" size={40}>FRONTEIRA DO ESPAÇO · 100 km</Tag>
+    <Tag at={W(1, "fronteira") - 4} start={start} top={720} bg="#a78bfa" size={40}>FRONTEIRA DO ESPAÇO · 100 km</Tag>
     <Counter n={n} />
   </AbsoluteFill>;
 };
 /* 5. Earth → Moon: the column reaches and passes the Moon */
 export const C1Moon: React.FC<P> = ({ start }) => {
   const t = useT(start);
-  const n = interpolate(t, [start / 30 + 0.1, wordT(0, "quilometros") + 0.2], [30, 42], { ...cl, easing: eio });
+  const n = interpolate(t, [start / 30 + 0.1, wordT(1, "quilometros") + 0.2], [30, 42], { ...cl, easing: eio });
   const moonY = 2.4, base = -2.0; const L = (moonY - base) * 1.14 * Math.pow(2, n - 42);
   return <AbsoluteFill>
     {use2d() ? <MoonScene2D t={t} L={Math.min(1.14, L / (moonY - base))} /> : (
@@ -123,7 +123,7 @@ export const C1Moon: React.FC<P> = ({ start }) => {
     <Title top={170}><Rise at={start + 4} start={start}><div style={big(Y, 104)}>42 DOBRAS</div></Rise></Title>
     <Tag at={start + 10} start={start} top={460} bg="#fff" size={34}>LUA · 384.400 km</Tag>
     <Counter n={n} />
-    <Tag at={W(0, "passou", 1) - 2} start={start} top={980} bg="#4ade80" size={56}>PASSOU DA LUA!</Tag>
+    <Tag at={W(1, "passou", 1) - 2} start={start} top={980} bg="#4ade80" size={56}>PASSOU DA LUA!</Tag>
   </AbsoluteFill>;
 };
 /* 6. record: 12 folds */
@@ -135,8 +135,8 @@ export const C1Record: React.FC<P> = ({ start }) => {
       <mesh position={[0, 0.2, 0]} rotation={[0, t * 0.3, 0]}><boxGeometry args={[0.6, 0.4, 0.8]} />{paper()}</mesh>
     </Canvas3D>)}
     <Title top={200}><Rise at={start + 4} start={start}><div style={big()}>MAS NEM TENTA…</div></Rise></Title>
-    <AbsoluteFill style={{ top: 1150, alignItems: "center" }}><Rise at={W(0, "recorde") - 3} start={start}><div style={big("#cbd5e1", 46)}>RECORDE MUNDIAL</div></Rise></AbsoluteFill>
-    <Tag at={W(0, "doze") - 3} start={start} top={1230} bg={Y} size={110}>12 DOBRAS</Tag>
+    <AbsoluteFill style={{ top: 1150, alignItems: "center" }}><Rise at={W(1, "recorde") - 3} start={start}><div style={big("#cbd5e1", 46)}>RECORDE MUNDIAL</div></Rise></AbsoluteFill>
+    <Tag at={W(1, "doze") - 3} start={start} top={1230} bg={Y} size={110}>12 DOBRAS</Tag>
   </AbsoluteFill>;
 };
 
@@ -144,29 +144,40 @@ export const C1Record: React.FC<P> = ({ start }) => {
 export const C2Planet: React.FC<P> = ({ start }) => { const t = useT(start);
   return <AbsoluteFill>{use2d() ? <Neptune2D t={t} zoom={interpolate(t, [start / 30, start / 30 + 5], [0.85, 1.0], { ...cl, easing: eio })} /> : <Neptune3D t={t} zoom={interpolate(t, [start / 30, start / 30 + 5], [0.85, 1.0], { ...cl, easing: eio })} />}
     <Title top={200}><Rise at={start + 4} start={start}><div style={big()}>EM NETUNO</div></Rise>
-      <Rise at={W(1, "diamante") - 4} start={start} cfg={theme.spring.bouncy}><Shine at={W(1, "diamante")} start={start}><div style={big(BLUE, 100)}>CHOVE DIAMANTE</div></Shine></Rise></Title></AbsoluteFill>; };
+      <Rise at={W(3, "diamante") - 4} start={start} cfg={theme.spring.bouncy}><Shine at={W(3, "diamante")} start={start}><div style={big(BLUE, 100)}>CHOVE DIAMANTE</div></Shine></Rise></Title></AbsoluteFill>; };
 export const C2Inside: React.FC<P> = ({ start }) => { const t = useT(start);
   const open = interpolate(t, [start / 30, start / 30 + 1.4], [0, 1], { ...cl, easing: eio });
-  const form = interpolate(t, [wordT(1, "carbono") - 0.2, wordT(1, "cristal") + 0.3], [0, 1], cl);
-  const fall = interpolate(t, [wordT(1, "afundam") - 0.3, wordT(1, "chuva") + 0.6], [0, 1], cl);
+  const form = interpolate(t, [wordT(3, "carbono") - 0.2, wordT(3, "cristal") + 0.3], [0, 1], cl);
+  const fall = interpolate(t, [wordT(3, "afundam") - 0.3, wordT(3, "chuva") + 0.6], [0, 1], cl);
   return <AbsoluteFill>{use2d() ? <Cutaway2D t={t} open={open} form={form} fall={fall} /> : <Inside3D t={t} open={open} form={form} fall={fall} />}
     <Title top={200}><Rise at={start + 4} start={start}><div style={big()}>POR DENTRO</div><div style={big(BLUE)}>DE NETUNO</div></Rise></Title>
-    <Tag at={W(1, "milhao") - 4} start={start} top={420} bg={BLUE} size={46}>PRESSÃO: +1 MILHÃO × A DO AR</Tag></AbsoluteFill>; };
+    <Tag at={W(3, "milhao") - 4} start={start} top={420} bg={BLUE} size={46}>PRESSÃO: +1 MILHÃO × A DO AR</Tag></AbsoluteFill>; };
 export const C2Lab: React.FC<P> = ({ start }) => { const t = useT(start);
-  const fire = interpolate(t, [wordT(1, "dispararam") - 0.1, wordT(1, "dispararam") + 0.3], [0, 1], cl);
-  const form = interpolate(t, [wordT(1, "minusculos") - 0.3, wordT(1, "segundo") + 0.2], [0, 1], cl);
-  return <AbsoluteFill>{use2d() ? <Lab2D t={t} fire={fire} form={form} /> : <><Lab3D t={t} fire={fire} form={form} /><AbsoluteFill style={{ top: 700, left: 200, alignItems: "flex-start" }}><Pill bg="#fda4af" size={38}>LASER</Pill></AbsoluteFill><AbsoluteFill style={{ top: 700, left: 640, alignItems: "flex-start" }}><Pill bg="#e2e8f0" size={38}>PLÁSTICO</Pill></AbsoluteFill></>}
+  const fire = interpolate(t, [wordT(3, "dispararam") - 0.1, wordT(3, "dispararam") + 0.3], [0, 1], cl);
+  const form = interpolate(t, [wordT(3, "minusculos") - 0.3, wordT(3, "segundo") + 0.2], [0, 1], cl);
+  return <AbsoluteFill>{use2d() ? <Lab2D t={t} fire={fire} form={form} /> : <><Lab3D t={t} fire={fire} form={form} /><AbsoluteFill style={{ top: 790, left: 640, alignItems: "flex-start" }}><Pill bg="#fda4af" size={40}>LASER</Pill></AbsoluteFill><AbsoluteFill style={{ top: 1150, left: 680, alignItems: "flex-start" }}><Pill bg="#e2e8f0" size={40}>PLÁSTICO</Pill></AbsoluteFill></>}
     <Title top={200}><Rise at={start + 4} start={start}><div style={big()}>NO LABORATÓRIO</div><div style={big(Y)}>2017</div></Rise></Title></AbsoluteFill>; };
 export const C2Bottle: React.FC<P> = ({ start }) => { const t = useT(start);
   const form = interpolate(t, [start / 30 + 0.3, start / 30 + 4], [0, 1], cl);
   return <AbsoluteFill>{use2d() ? <Bottle2D t={t} form={form} /> : <Bottle3D t={t} form={form} />}
     <Title top={200}><Rise at={start + 4} start={start}><div style={big()}>2022:</div><div style={big(BLUE)}>GARRAFA PET</div></Rise></Title>
-    <Tag at={W(1, "melhor") - 4} start={start} top={1560} bg="#4ade80" size={50}>FUNCIONOU AINDA MELHOR</Tag></AbsoluteFill>; };
+    <Tag at={W(3, "melhor") - 4} start={start} top={1560} bg="#4ade80" size={50}>FUNCIONOU AINDA MELHOR</Tag></AbsoluteFill>; };
 
 /* ================= OUTRO ================= */
 export const Outro: React.FC<P> = ({ start }) => { const t = useT(start);
   return <AbsoluteFill>
     {use2d() ? <Outro2D t={t} /> : <Outro3D t={t} />}
     <Title top={190}><Rise at={start + 3} start={start}><div style={big("#fff", 80)}>QUAL TE</div><div style={big(Y, 80)}>SURPREENDEU MAIS?</div></Rise></Title>
-    <Tag at={W(2, "comenta") - 4} start={start} top={1250} bg="#fff" size={70}>COMENTA AÍ 👇</Tag>
+    <Tag at={W(4, "comenta") - 4} start={start} top={1250} bg="#fff" size={70}>COMENTA AÍ 👇</Tag>
   </AbsoluteFill>; };
+
+/* ================= INTRO + TRANSITION (3D) ================= */
+import { IntroPair3D, Trans3D } from "./alt";
+export const Intro: React.FC<P> = ({ start }) => { const t = useT(start);
+  return <AbsoluteFill><IntroPair3D t={t} />
+    <Title top={190}><Rise at={start + 2} start={start}><div style={big("#fff", 92)}>2 CURIOSIDADES</div><div style={big(Y, 80)}>QUE PARECEM MENTIRA</div></Rise></Title>
+    <Tag at={W(0, "primeira") - 4} start={start} top={1250} bg={Y} size={64}>CURIOSIDADE 1</Tag></AbsoluteFill>; };
+export const Trans: React.FC<P> = ({ start }) => { const t = useT(start);
+  return <AbsoluteFill><Trans3D t={t} t0={start / 30} />
+    <Title top={190}><Rise at={start + 2} start={start} cfg={theme.spring.bouncy}><div style={big("#cbd5e1", 60)}>AGORA, A</div><div style={big(BLUE, 110)}>CURIOSIDADE 2</div></Rise></Title>
+    <Tag at={W(2, "dificil") - 4} start={start} top={1250} bg="#fff" size={52}>AINDA MAIS DIFÍCIL DE ACREDITAR</Tag></AbsoluteFill>; };
