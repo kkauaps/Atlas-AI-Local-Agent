@@ -1,243 +1,179 @@
 import React from "react";
-import * as THREE from "three";
 import { AbsoluteFill, useCurrentFrame, useVideoConfig, interpolate, Easing } from "remotion";
 import { theme } from "./theme";
-import { wordT, segT } from "./time";
+import { wordT } from "./time";
 import { cl } from "./cl";
 import { H, Rise, Pill, Title, useAbsSpring } from "./ui";
-import { Canvas3D, Stars, Glow, Earth, MoonBody, V3 } from "./three";
+import { Canvas3D, Stars, Earth, MoonBody, V3 } from "./three";
 import { Shine } from "./fx";
-import { Neptune2D, Dive2D, Crystal2D, DiamondRain, Lab2D, Bottle2D, Stars2D } from "./flat2d";
+import { Neptune2D, Cutaway2D, DiamondRain, Lab2D, Bottle2D } from "./flat2d";
 
 type P = { start: number };
 export const useT = (start: number) => { const f = useCurrentFrame(); const { fps } = useVideoConfig(); return (f + start) / fps; };
 const F = (s: number) => Math.round(s * 30);
 const W = (seg: number, w: string, n = 0) => F(wordT(seg, w, n));
 const eio = Easing.bezier(0.65, 0, 0.35, 1);
-const Y = theme.colors.primary;
+const Y = theme.colors.primary, BLUE = "#7dd3fc";
 const big = (c = "#fff", s = 84): React.CSSProperties => ({ ...H, fontSize: s, color: c, textShadow: c === Y ? `0 0 40px ${theme.colors.glow}, 0 8px 30px rgba(0,0,0,.85)` : H.textShadow });
 
-/* ---------- shared helpers ---------- */
-const hmm = (n: number) => 0.1 * Math.pow(2, n);
-export const fmtH = (n: number) => { const mm = hmm(n);
+export const fmtH = (n: number) => { const mm = 0.1 * Math.pow(2, n);
   if (mm < 10) return `${mm.toFixed(1).replace(".", ",")} mm`;
   if (mm < 1000) return `${(mm / 10).toFixed(mm < 100 ? 1 : 0).replace(".", ",")} cm`;
   if (mm < 1e6) return `${Math.round(mm / 1000).toLocaleString("pt-BR")} m`;
   return `${Math.round(mm / 1e6).toLocaleString("pt-BR")} km`; };
-const Counter: React.FC<{ n: number; top?: number; sub?: string }> = ({ n, top = 1180, sub }) => (
+const Counter: React.FC<{ n: number; top?: number }> = ({ n, top = 1160 }) => (
   <AbsoluteFill style={{ top, alignItems: "center" }}>
-    <div style={{ padding: "18px 40px", borderRadius: 28, background: "rgba(5,8,20,.72)", border: `3px solid ${Y}`, boxShadow: `0 0 50px ${theme.colors.glow}`, textAlign: "center" }}>
+    <div style={{ padding: "16px 44px", borderRadius: 28, background: "rgba(5,8,20,.75)", border: `3px solid ${Y}`, boxShadow: `0 0 40px ${theme.colors.glow}`, textAlign: "center" }}>
       <div style={{ fontFamily: theme.fonts.display, fontWeight: 800, fontSize: 34, color: "#cbd5e1", letterSpacing: "0.08em" }}>{Math.round(n)} DOBRAS</div>
-      <div style={{ fontFamily: theme.fonts.display, fontWeight: 900, fontSize: 86, color: Y, lineHeight: 1.05 }}>{fmtH(Math.round(n))}</div>
-      {sub && <div style={{ fontFamily: theme.fonts.display, fontWeight: 800, fontSize: 36, color: "#fff" }}>{sub}</div>}
+      <div style={{ fontFamily: theme.fonts.display, fontWeight: 900, fontSize: 88, color: Y, lineHeight: 1.05 }}>{fmtH(Math.round(n))}</div>
     </div>
   </AbsoluteFill>
 );
-const paperMat = (c = "#f5f3ee") => <meshStandardMaterial color={c} roughness={0.85} />;
-const Lights: React.FC = () => <><ambientLight intensity={0.35} /><directionalLight position={[3, 5, 4]} intensity={2.4} color="#fff4e0" /><directionalLight position={[-4, 2, -3]} intensity={1.6} color="#7aa7ff" /></>;
-
-/* ================= STYLE CARD ================= */
-export const Card: React.FC<P & { n: 1 | 2; label: string; color: string }> = ({ start, n, label, color }) => {
-  const f = useCurrentFrame(); const p = useAbsSpring(start + 2, start, theme.spring.bouncy);
-  const o = interpolate(f, [0, 5, 38, 45], [0, 1, 1, 0], cl);
-  return <AbsoluteFill style={{ background: `radial-gradient(circle at 50% 45%, ${color}55, #03040a 65%)`, alignItems: "center", justifyContent: "center", opacity: o }}>
-    <div style={{ transform: `scale(${0.6 + 0.4 * p})`, textAlign: "center" }}>
-      <div style={{ ...H, fontSize: 70, color: "#cbd5e1", letterSpacing: "0.12em" }}>ESTILO</div>
-      <div style={{ ...H, fontSize: 380, color, lineHeight: 0.9, textShadow: `0 0 80px ${color}` }}>{n}</div>
-      <div style={{ ...H, fontSize: 96 }}>{label}</div>
-    </div>
-  </AbsoluteFill>;
+const Tag: React.FC<{ at: number; start: number; top: number; children: React.ReactNode; bg?: string; size?: number }> = ({ at, start, top, children, bg = "#fff", size = 48 }) => {
+  const p = useAbsSpring(at, start, theme.spring.bouncy);
+  return <AbsoluteFill style={{ top, alignItems: "center", opacity: p, transform: `scale(${0.75 + 0.25 * p})` }}><Pill bg={bg} size={size}>{children}</Pill></AbsoluteFill>;
 };
+const paper = (c = "#f5f3ee") => <meshStandardMaterial color={c} roughness={0.85} />;
+const Lights: React.FC = () => <><ambientLight intensity={0.35} /><directionalLight position={[3, 5, 4]} intensity={2.4} color="#fff4e0" /><directionalLight position={[-4, 2, -3]} intensity={1.4} color="#7aa7ff" /></>;
+const Floor: React.FC = () => <mesh position={[0, -0.005, 0]} rotation={[-Math.PI / 2, 0, 0]}><circleGeometry args={[2.6, 64]} /><meshStandardMaterial color="#161a28" roughness={0.9} /></mesh>;
 
-/* ================= CASE 1 — 3D: paper folds to the Moon ================= */
-const FoldSheet: React.FC<{ t: number }> = ({ t }) => {
-  const k = Math.max(0, t) / 1.25; const i = Math.min(3, Math.floor(k)); const ph = eio(Math.min(1, (k - i) * 1.4));
-  const w = 1.4 / Math.pow(2, i), d = 1.0, th = 0.012 * Math.pow(2, i);
-  return <group rotation={[0, 0.5, 0]}>
-    <mesh position={[-w / 4, th / 2, 0]}><boxGeometry args={[w / 2, th, d]} />{paperMat()}</mesh>
-    <group rotation={[0, 0, i < 3 ? ph * Math.PI * 0.999 : 0]}><mesh position={[w / 4, th / 2, 0]}><boxGeometry args={[w / 2, th, d]} />{paperMat("#ffffff")}</mesh></group>
-  </group>;
-};
+/* ================= CASE 1 — 3D ================= */
+/* 1. a sheet folding in half (once, clearly) */
 export const C1Fold: React.FC<P> = ({ start }) => {
   const t = useT(start), t0 = start / 30;
+  const k = Math.max(0, t - t0 - 0.8) / 1.6, i = Math.min(2, Math.floor(k)), ph = eio(Math.min(1, (k - i) * 1.3));
+  const w = 1.4 / Math.pow(2, i), d = 1.0, th = 0.014 * Math.pow(2, i);
   return <AbsoluteFill>
-    <Canvas3D pos={[Math.sin((t - t0) * 0.25) * 0.8 + 0.6, 3.4, 4.6]} tgt={[0, -0.3, 0]} fov={40}>
-      <Stars /><Lights />
-      <FoldSheet t={t - t0 - 0.6} />
-      <MoonBody pos={[1.6, 3.4, -6]} r={0.9} spin={t * 0.05} /><Glow pos={[1.6, 3.4, -6.2]} size={4} color="#dbe7ff" opacity={0.35} />
-      <mesh position={[0, -0.01, 0]} rotation={[-Math.PI / 2, 0, 0]}><circleGeometry args={[2.2, 64]} /><meshStandardMaterial color="#1a1d2a" roughness={0.9} /></mesh>
+    <Canvas3D pos={[0.9, 3.0, 3.6]} tgt={[0, -0.2, 0]} fov={40}><Stars /><Lights /><Floor />
+      <group rotation={[0, 0.4, 0]}>
+        <mesh position={[-w / 4, th / 2, 0]}><boxGeometry args={[w / 2, th, d]} />{paper()}</mesh>
+        <group rotation={[0, 0, i < 2 ? ph * Math.PI * 0.999 : 0]}><mesh position={[w / 4, th / 2, 0]}><boxGeometry args={[w / 2, th, d]} />{paper("#ffffff")}</mesh></group>
+      </group>
     </Canvas3D>
-    <Title top={190}>
+    <Title top={200}>
       <Rise at={start + 4} start={start}><div style={big()}>DOBRE UM PAPEL</div></Rise>
-      <Rise at={W(1, "quarenta") - 3} start={start} cfg={theme.spring.bouncy}><Shine at={W(1, "quarenta")} start={start}><div style={big(Y, 96)}>42 VEZES…</div></Shine></Rise>
-      <Rise at={W(1, "lua") - 3} start={start}><div style={big("#fff", 72)}>E ELE CHEGA À LUA 🌕</div></Rise>
+      <Rise at={W(0, "quarenta") - 3} start={start} cfg={theme.spring.bouncy}><Shine at={W(0, "quarenta")} start={start}><div style={big(Y, 110)}>42 VEZES</div></Shine></Rise>
     </Title>
+    <Tag at={W(0, "lua") - 3} start={start} top={1180} bg={Y} size={64}>E ELE CHEGA À LUA</Tag>
   </AbsoluteFill>;
 };
+/* 2. edge of one sheet, then a second sheet lands on top: x2 */
 export const C1Macro: React.FC<P> = ({ start }) => {
   const t = useT(start);
-  const drop = interpolate(t, [wordT(1, "dobra") - 0.3, wordT(1, "dobra") + 0.4], [1, 0], { ...cl, easing: Easing.out(Easing.bounce) });
-  const pill = useAbsSpring(W(1, "dobra") + 4, start, theme.spring.bouncy);
-  const lbl = useAbsSpring(W(1, "milimetro") - 6, start);
+  const drop = interpolate(t, [wordT(0, "dobra") - 0.3, wordT(0, "dobra") + 0.4], [1, 0], { ...cl, easing: Easing.out(Easing.bounce) });
   return <AbsoluteFill>
-    <Canvas3D pos={[2.6 + Math.sin(t * 0.3) * 0.2, 0.45, 2.4]} tgt={[0, 0.05, 0]} fov={30}>
-      <Stars /><Lights />
-      <mesh position={[0, 0.05, 0]}><boxGeometry args={[3, 0.1, 2]} />{paperMat()}</mesh>
-      <mesh position={[0, 0.15 + drop * 1.2, 0]} rotation={[0, 0, drop * 0.3]}><boxGeometry args={[3, 0.1, 2]} />{paperMat("#ffffff")}</mesh>
+    <Canvas3D pos={[2.4, 0.5, 2.6]} tgt={[0, 0.1, 0]} fov={30}><Stars /><Lights />
+      <mesh position={[0, 0.05, 0]}><boxGeometry args={[3, 0.1, 2]} />{paper()}</mesh>
+      <mesh position={[0, 0.15 + drop * 1.4, 0]}><boxGeometry args={[3, 0.1, 2]} />{paper("#ffffff")}</mesh>
     </Canvas3D>
-    <Title top={200}><Rise at={start + 4} start={start}><div style={big()}>UMA FOLHA COMUM</div></Rise></Title>
-    <AbsoluteFill style={{ top: 560, alignItems: "center", opacity: lbl }}><Pill bg="#fff" size={64}>≈ 0,1 mm</Pill></AbsoluteFill>
-    <AbsoluteFill style={{ top: 1180, alignItems: "center", transform: `scale(${pill})`, opacity: pill }}><Pill bg={Y} size={110} glow>× 2</Pill>
-      <div style={{ ...big("#fff", 46), marginTop: 16 }}>A CADA DOBRA</div></AbsoluteFill>
+    <Title top={200}><Rise at={start + 4} start={start}><div style={big()}>UMA FOLHA:</div><div style={big(Y, 100)}>0,1 mm</div></Rise></Title>
+    <Tag at={W(0, "dobra") + 4} start={start} top={1180} bg={Y} size={64}>A CADA DOBRA: × 2</Tag>
   </AbsoluteFill>;
 };
+/* 3. the stack grows next to a notebook */
 export const C1Stack: React.FC<P> = ({ start }) => {
   const t = useT(start);
-  const n = interpolate(t, [start / 30, wordT(1, "sete"), wordT(1, "dez"), wordT(1, "mao")], [2, 7, 7, 10], { ...cl, easing: eio });
-  const H0 = 1.4; const hv = H0 * Math.pow(2, n - 10); // 10 folds = full height
-  const nb = useAbsSpring(W(1, "caderno") - 4, start), hd = useAbsSpring(W(1, "mao") - 4, start);
+  const n = interpolate(t, [start / 30, wordT(0, "sete"), wordT(0, "dez"), wordT(0, "centimetros")], [2, 7, 7, 10], { ...cl, easing: eio });
+  const hv = 1.3 * Math.pow(2, n - 10), nbH = 1.3 * Math.pow(2, 7 - 10);
+  const nb = useAbsSpring(W(0, "caderno") - 4, start);
   return <AbsoluteFill>
-    <Canvas3D pos={[2.6, 1.6, 3.6]} tgt={[0, 0.35, 0]} fov={36}>
-      <Stars /><Lights />
-      <mesh position={[0, hv / 2, 0]}><boxGeometry args={[0.8, Math.max(0.002, hv), 1.1]} />{paperMat()}</mesh>
-      {Array.from({ length: 12 }).map((_, i) => <mesh key={i} position={[0.401, (i + 0.5) * hv / 12, 0]}><boxGeometry args={[0.002, Math.max(0.0005, hv / 40), 1.1]} /><meshBasicMaterial color="#c9c4b8" /></mesh>)}
-      <group position={[-1.0, 0, 0.2]} scale={[1, nb, 1]}><mesh position={[0, H0 * Math.pow(2, 7 - 10) / 2, 0]}><boxGeometry args={[0.7, H0 * Math.pow(2, 7 - 10), 0.95]} /><meshStandardMaterial color="#2563eb" roughness={0.5} /></mesh></group>
-      <group position={[1.05, 0, 0.1]} scale={[hd, hd, hd]}><mesh position={[0, 0.7, 0]}><boxGeometry args={[0.32, 1.4, 0.12]} /><meshStandardMaterial color="#d69a7a" roughness={0.6} /></mesh></group>
-      <mesh position={[0, -0.005, 0]} rotation={[-Math.PI / 2, 0, 0]}><circleGeometry args={[2.4, 64]} /><meshStandardMaterial color="#1a1d2a" /></mesh>
+    <Canvas3D pos={[3.4, 2.4, 5.0]} tgt={[-0.1, 0.6, 0]} fov={36}><Stars /><Lights /><Floor />
+      <mesh position={[0.35, hv / 2, 0]}><boxGeometry args={[0.8, Math.max(0.002, hv), 1.1]} />{paper()}</mesh>
+      {nb > 0.01 && <mesh position={[-0.75, nbH / 2, 0.1]} scale={[1, nb, 1]}><boxGeometry args={[0.7, nbH, 0.95]} /><meshStandardMaterial color="#2563eb" roughness={0.5} /></mesh>}
     </Canvas3D>
-    <Title top={190}><Rise at={start + 4} start={start}><div style={big()}>A ESPESSURA</div><div style={big(Y)}>DOBRA</div></Rise></Title>
-    <AbsoluteFill style={{ top: 800, left: 120, opacity: nb, alignItems: "flex-start" }}><Pill bg="#2563eb" color="#fff" size={40}>CADERNO</Pill></AbsoluteFill>
-    <AbsoluteFill style={{ top: 760, left: 760, opacity: hd, alignItems: "flex-start" }}><Pill bg="#d69a7a" size={40}>MÃO</Pill></AbsoluteFill>
+    <Title top={200}><Rise at={start + 4} start={start}><div style={big()}>A ESPESSURA</div><div style={big(Y)}>DOBRA</div></Rise></Title>
+    <AbsoluteFill style={{ top: 880, left: 150, alignItems: "flex-start", opacity: nb }}><Pill bg="#2563eb" color="#fff" size={40}>CADERNO</Pill></AbsoluteFill>
     <Counter n={n} />
   </AbsoluteFill>;
 };
-export const C1Sky: React.FC<P> = ({ start }) => {
+/* 4. a thin column rising from the Earth's surface past the edge of space */
+export const C1Space: React.FC<P> = ({ start }) => {
   const t = useT(start);
-  const n = interpolate(t, [start / 30, wordT(1, "quilometro"), wordT(1, "trinta") , wordT(1, "espaco")], [11, 23, 23, 30], { ...cl, easing: eio });
-  const rise = interpolate(t, [start / 30, wordT(1, "espaco") + 0.4], [0, 1], { ...cl, easing: eio });
-  const camY = 1 + rise * 26;
-  const sky = new THREE.Color("#4a86c5").lerp(new THREE.Color("#02030a"), Math.min(1, rise * 1.25));
-  const sp = useAbsSpring(W(1, "fronteira") - 4, start, theme.spring.bouncy);
-  const clouds = React.useMemo(() => Array.from({ length: 22 }).map((_, i) => [Math.sin(i * 7.1) * 6, 6 + (i % 7) * 1.1, -3 - (i * 1.7) % 6, 1.2 + (i % 4) * 0.5] as number[]), []);
+  const n = interpolate(t, [start / 30, wordT(0, "quilometro"), wordT(0, "trinta"), wordT(0, "espaco")], [11, 23, 23, 30], { ...cl, easing: eio });
+  const hv = 0.02 + 0.55 * Math.max(0, Math.pow(2, n - 30)); // 100 km line at 0.5
   return <AbsoluteFill>
-    <Canvas3D pos={[3.4, camY, 6]} tgt={[0, camY + 1.2, 0]} fov={50} bg={`#${sky.getHexString()}`}>
-      {rise > 0.55 && <Stars />}<Lights />
-      <mesh position={[0, 15, 0]}><boxGeometry args={[0.8, 30, 1.1]} />{paperMat()}</mesh>
-      {clouds.map(([x, y, z, s], i) => <Glow key={i} pos={[x, y, z]} size={s * 2.2} color="#ffffff" opacity={0.75 * (1 - Math.max(0, rise - 0.6) * 2)} />)}
-      <group position={[-8 + (t - start / 30) * 3, 9.5, -2]} rotation={[0, 0, 0.05]}>
-        <mesh rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[0.16, 0.12, 2.2, 16]} /><meshStandardMaterial color="#e5e7eb" /></mesh>
-        <mesh position={[0.1, 0, 0]}><boxGeometry args={[0.5, 0.04, 2.2]} /><meshStandardMaterial color="#cbd5e1" /></mesh>
-        <mesh position={[-1, 0.3, 0]}><boxGeometry args={[0.3, 0.5, 0.04]} /><meshStandardMaterial color="#cbd5e1" /></mesh>
-      </group>
-      <mesh position={[0, 0, 0]} rotation={[-Math.PI / 2, 0, 0]}><circleGeometry args={[40, 64]} /><meshStandardMaterial color="#2f5d3a" /></mesh>
+    <Canvas3D pos={[0, 1.15, 3.2]} tgt={[0, 1.1, 0]} fov={34}><Stars /><Lights />
+      <Earth pos={[0, -5, 0]} r={6} spin={0.4} />
+      <mesh position={[0, 1 + hv / 2, 0.2]}><boxGeometry args={[0.05, hv, 0.05]} /><meshBasicMaterial color="#ffffff" /></mesh>
+      <mesh position={[0, 1.5, 0.21]}><boxGeometry args={[3.2, 0.006, 0.006]} /><meshBasicMaterial color="#a78bfa" /></mesh>
     </Canvas3D>
-    <Title top={190}><Rise at={start + 4} start={start}><div style={big()}>ELA NÃO</div><div style={big(Y)}>PARA DE CRESCER</div></Rise></Title>
-    <AbsoluteFill style={{ top: 980, alignItems: "center", opacity: sp, transform: `scale(${0.8 + 0.2 * sp})` }}><Pill bg="#a78bfa" color="#fff" size={44}>FRONTEIRA DO ESPAÇO · 100 km</Pill></AbsoluteFill>
+    <Title top={200}><Rise at={start + 4} start={start}><div style={big()}>ELA NÃO PARA</div><div style={big(Y)}>DE CRESCER</div></Rise></Title>
+    <Tag at={W(0, "fronteira") - 4} start={start} top={720} bg="#a78bfa" size={40}>FRONTEIRA DO ESPAÇO · 100 km</Tag>
     <Counter n={n} />
   </AbsoluteFill>;
 };
+/* 5. Earth → Moon: the column reaches and passes the Moon */
 export const C1Moon: React.FC<P> = ({ start }) => {
   const t = useT(start);
-  const n = interpolate(t, [start / 30 + 0.1, wordT(1, "quilometros", 1) + 0.2], [30, 42], { ...cl, easing: eio });
-  const L = 0.05 + 4.15 * Math.pow(2, n - 42) * 1.14; // reaches the moon (4.15 units) a bit past
-  const exp = interpolate(t, [wordT(1, "esse") - 0.3, wordT(1, "exponencial") + 0.3], [0, 1], { ...cl, easing: eio });
-  const moonL = useAbsSpring(W(1, "lua", 1) - 4, start, theme.spring.bouncy);
-  const top: V3 = [0, -1.6 + L, 0];
+  const n = interpolate(t, [start / 30 + 0.1, wordT(0, "quilometros") + 0.2], [30, 42], { ...cl, easing: eio });
+  const moonY = 2.4, base = -2.0; const L = (moonY - base) * 1.14 * Math.pow(2, n - 42);
   return <AbsoluteFill>
-    <Canvas3D pos={[1.2 - exp * 0.4, 0.6, 6.8 + exp * 1.5]} tgt={[0, 0.5, 0]} fov={46}>
-      <Stars /><Lights />
-      <Earth pos={[0, -2.8, 0]} r={1.25} spin={t * 0.15} />
-      <MoonBody pos={[0.25, 2.55, 0]} r={0.36} spin={t * 0.05} />
-      <mesh position={[0, -1.6 + L / 2, 0]}><boxGeometry args={[0.07, L, 0.07]} /><meshBasicMaterial color="#ffffff" /></mesh>
-      <Glow pos={top} size={0.9} color="#FBBF24" opacity={1} />
-      {n > 41.6 && <Glow pos={[0.25, 2.55, 0.3]} size={2.2} color="#fde68a" opacity={0.7} />}
+    <Canvas3D pos={[0, 0.3, 7.6]} tgt={[0, 0.2, 0]} fov={46}><Stars /><Lights />
+      <Earth pos={[0, base - 1.1, 0]} r={1.1} spin={t * 0.15} />
+      <MoonBody pos={[0.7, moonY, 0]} r={0.36} spin={t * 0.05} />
+      <mesh position={[0, base + L / 2, 0]}><boxGeometry args={[0.05, Math.max(0.001, L), 0.05]} /><meshBasicMaterial color="#ffffff" /></mesh>
     </Canvas3D>
     <Title top={170}><Rise at={start + 4} start={start}><div style={big(Y, 104)}>42 DOBRAS</div></Rise></Title>
-    <AbsoluteFill style={{ top: 420, left: 600, opacity: moonL, alignItems: "flex-start" }}><Pill bg="#fff" size={34}>LUA · 384.400 km</Pill></AbsoluteFill>
-    {exp > 0.01 && <AbsoluteFill style={{ top: 1080, alignItems: "center", opacity: exp }}>
-      <svg width="760" height="360" viewBox="0 0 760 360"><rect width="760" height="360" rx="28" fill="rgba(5,8,20,.75)" stroke="#334155" strokeWidth="3" />
-        <path d={Array.from({ length: 61 }).map((_, i) => { const x = 40 + i * 11.3; const y = 320 - 280 * Math.pow(i / 60, 6); return `${i ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`; }).join(" ")} fill="none" stroke={Y} strokeWidth="9" strokeLinecap="round" strokeDasharray="1400" strokeDashoffset={1400 * (1 - exp)} />
-        <text x="380" y="70" textAnchor="middle" fontFamily="Montserrat" fontWeight="900" fontSize="44" fill="#fff">CRESCIMENTO EXPONENCIAL</text></svg></AbsoluteFill>}
-    {exp <= 0.01 && <Counter n={n} top={1180} sub={n > 41.8 ? "PASSOU DA LUA!" : undefined} />}
+    <Tag at={start + 10} start={start} top={460} bg="#fff" size={34}>LUA · 384.400 km</Tag>
+    <Counter n={n} />
+    <Tag at={W(0, "passou", 1) - 2} start={start} top={980} bg="#4ade80" size={56}>PASSOU DA LUA!</Tag>
   </AbsoluteFill>;
 };
+/* 6. record: 12 folds */
 export const C1Record: React.FC<P> = ({ start }) => {
   const t = useT(start);
-  const unroll = interpolate(t, [start / 30, start / 30 + 3], [0, 1], { ...cl, easing: eio });
-  const pill = useAbsSpring(W(1, "doze") - 3, start, theme.spring.bouncy);
   return <AbsoluteFill>
-    <Canvas3D pos={[3.2, 2.2, 4.6]} tgt={[-0.6, 0.3, -1]} fov={44}>
-      <Stars /><Lights />
-      <group position={[1.2, 0.55, 0]} rotation={[0, 0, Math.PI / 2]}><mesh rotation={[0, unroll * 9, 0]}><cylinderGeometry args={[0.55 - unroll * 0.25, 0.55 - unroll * 0.25, 1, 48]} />{paperMat()}</mesh></group>
-      <mesh position={[1.2 - unroll * 4, 0.005, 0]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[unroll * 8 + 0.01, 1]} />{paperMat("#f8f6f0")}</mesh>
-      <mesh rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[30, 30]} /><meshStandardMaterial color="#1a1d2a" /></mesh>
+    <Canvas3D pos={[2.0, 1.4, 2.8]} tgt={[0, 0.25, 0]} fov={36}><Stars /><Lights /><Floor />
+      <mesh position={[0, 0.2, 0]} rotation={[0, t * 0.3, 0]}><boxGeometry args={[0.6, 0.4, 0.8]} />{paper()}</mesh>
     </Canvas3D>
-    <Title top={190}><Rise at={start + 4} start={start}><div style={big()}>MAS NEM TENTA…</div></Rise></Title>
-    <AbsoluteFill style={{ top: 1150, alignItems: "center", transform: `scale(${0.6 + 0.4 * pill})`, opacity: pill }}>
-      <div style={big("#cbd5e1", 46)}>RECORDE MUNDIAL</div><Pill bg={Y} size={120} glow>12 DOBRAS</Pill></AbsoluteFill>
+    <Title top={200}><Rise at={start + 4} start={start}><div style={big()}>MAS NEM TENTA…</div></Rise></Title>
+    <AbsoluteFill style={{ top: 1150, alignItems: "center" }}><Rise at={W(0, "recorde") - 3} start={start}><div style={big("#cbd5e1", 46)}>RECORDE MUNDIAL</div></Rise></AbsoluteFill>
+    <Tag at={W(0, "doze") - 3} start={start} top={1230} bg={Y} size={110}>12 DOBRAS</Tag>
   </AbsoluteFill>;
 };
 
-/* ================= CASE 2 — 2D: diamond rain on Neptune ================= */
+/* ================= CASE 2 — 2D ================= */
 export const C2Planet: React.FC<P> = ({ start }) => { const t = useT(start);
-  return <AbsoluteFill><Neptune2D t={t} zoom={interpolate(t, [start / 30, start / 30 + 4], [0.85, 1.05], { ...cl, easing: eio })} />
-    <Title top={190}><Rise at={start + 4} start={start}><div style={big()}>EM NETUNO</div></Rise><Rise at={W(2, "diamante") - 4} start={start} cfg={theme.spring.bouncy}><Shine at={W(2, "diamante")} start={start}><div style={big("#7dd3fc", 100)}>CHOVE DIAMANTE</div></Shine></Rise></Title></AbsoluteFill>; };
-export const C2Dive: React.FC<P> = ({ start }) => { const t = useT(start);
-  const pr = interpolate(t, [start / 30, wordT(2, "terra") + 0.3], [0, 1], { ...cl, easing: eio });
-  const pill = useAbsSpring(W(2, "milhao") - 4, start, theme.spring.bouncy);
-  return <AbsoluteFill><Dive2D t={t} p={pr} />
-    <Title top={190}><Rise at={start + 4} start={start}><div style={big()}>LÁ DENTRO…</div></Rise></Title>
-    <AbsoluteFill style={{ top: 1180, alignItems: "center", opacity: pill, transform: `scale(${0.7 + 0.3 * pill})` }}><div style={big("#cbd5e1", 42)}>PRESSÃO</div><Pill bg="#7dd3fc" size={70} glow>+1 MILHÃO × A DO AR</Pill></AbsoluteFill></AbsoluteFill>; };
-export const C2Crystal: React.FC<P> = ({ start }) => { const t = useT(start);
-  const sq = interpolate(t, [start / 30 + 0.2, wordT(2, "cristal") + 0.2], [0, 1], { ...cl, easing: eio });
-  const rain = interpolate(t, [wordT(2, "afundam") - 0.4, wordT(2, "afundam") + 0.8], [0, 1], cl);
-  return <AbsoluteFill>{rain < 1 && <Crystal2D t={t} p={sq} o={1 - rain} />}{rain > 0 && <DiamondRain t={t} o={rain} />}
-    <Title top={190}><Rise at={start + 4} start={start}><div style={big()}>CARBONO</div><div style={big("#7dd3fc")}>VIRA DIAMANTE</div></Rise></Title></AbsoluteFill>; };
+  return <AbsoluteFill><Neptune2D t={t} zoom={interpolate(t, [start / 30, start / 30 + 5], [0.85, 1.0], { ...cl, easing: eio })} />
+    <Title top={200}><Rise at={start + 4} start={start}><div style={big()}>EM NETUNO</div></Rise>
+      <Rise at={W(1, "diamante") - 4} start={start} cfg={theme.spring.bouncy}><Shine at={W(1, "diamante")} start={start}><div style={big(BLUE, 100)}>CHOVE DIAMANTE</div></Shine></Rise></Title></AbsoluteFill>; };
+export const C2Inside: React.FC<P> = ({ start }) => { const t = useT(start);
+  const open = interpolate(t, [start / 30, start / 30 + 1.4], [0, 1], { ...cl, easing: eio });
+  const form = interpolate(t, [wordT(1, "carbono") - 0.2, wordT(1, "cristal") + 0.3], [0, 1], cl);
+  const fall = interpolate(t, [wordT(1, "afundam") - 0.3, wordT(1, "chuva") + 0.6], [0, 1], cl);
+  return <AbsoluteFill><Cutaway2D t={t} open={open} form={form} fall={fall} />
+    <Title top={200}><Rise at={start + 4} start={start}><div style={big()}>POR DENTRO</div><div style={big(BLUE)}>DE NETUNO</div></Rise></Title>
+    <Tag at={W(1, "milhao") - 4} start={start} top={420} bg={BLUE} size={46}>PRESSÃO: +1 MILHÃO × A DO AR</Tag></AbsoluteFill>; };
 export const C2Lab: React.FC<P> = ({ start }) => { const t = useT(start);
-  const fire = interpolate(t, [wordT(2, "dispararam") - 0.1, wordT(2, "dispararam") + 0.3], [0, 1], cl);
-  const form = interpolate(t, [wordT(2, "minusculos") - 0.3, wordT(2, "segundo", 1) + 0.2], [0, 1], cl);
-  const pill = useAbsSpring(W(2, "dezessete") - 6, start, theme.spring.bouncy);
+  const fire = interpolate(t, [wordT(1, "dispararam") - 0.1, wordT(1, "dispararam") + 0.3], [0, 1], cl);
+  const form = interpolate(t, [wordT(1, "minusculos") - 0.3, wordT(1, "segundo") + 0.2], [0, 1], cl);
   return <AbsoluteFill><Lab2D t={t} fire={fire} form={form} />
-    <Title top={190}><Rise at={start + 4} start={start}><div style={big()}>NÃO É SÓ</div><div style={big(Y)}>TEORIA</div></Rise></Title>
-    <AbsoluteFill style={{ top: 1180, alignItems: "center", opacity: pill }}><Pill bg="#fff" size={56}>LABORATÓRIO SLAC · 2017</Pill></AbsoluteFill></AbsoluteFill>; };
+    <Title top={200}><Rise at={start + 4} start={start}><div style={big()}>NO LABORATÓRIO</div><div style={big(Y)}>2017</div></Rise></Title></AbsoluteFill>; };
 export const C2Bottle: React.FC<P> = ({ start }) => { const t = useT(start);
-  const form = interpolate(t, [start / 30 + 0.3, start / 30 + 4.5], [0, 1], cl);
-  const pill = useAbsSpring(start + 6, start, theme.spring.bouncy);
+  const form = interpolate(t, [start / 30 + 0.3, start / 30 + 4], [0, 1], cl);
   return <AbsoluteFill><Bottle2D t={t} form={form} />
-    <Title top={190}><Rise at={start + 4} start={start}><div style={big()}>EM 2022:</div><div style={big("#7dd3fc")}>GARRAFA PET</div></Rise></Title>
-    <AbsoluteFill style={{ top: 1250, alignItems: "center", opacity: pill }}><Pill bg="#4ade80" size={54}>FUNCIONOU AINDA MELHOR</Pill></AbsoluteFill></AbsoluteFill>; };
-export const C2Final: React.FC<P> = ({ start }) => { const t = useT(start);
-  return <AbsoluteFill><DiamondRain t={t} o={1} dense />
-    <Title top={300}><Rise at={start + 2} start={start} cfg={theme.spring.bouncy}><div style={big("#7dd3fc", 110)}>DIAMANTE</div><div style={big("#fff", 90)}>CAINDO DO CÉU</div></Rise></Title></AbsoluteFill>; };
+    <Title top={200}><Rise at={start + 4} start={start}><div style={big()}>2022:</div><div style={big(BLUE)}>GARRAFA PET</div></Rise></Title>
+    <Tag at={W(1, "melhor") - 4} start={start} top={1560} bg="#4ade80" size={50}>FUNCIONOU AINDA MELHOR</Tag></AbsoluteFill>; };
 
-/* ================= SPLIT (intro + outro) ================= */
-const Split: React.FC<{ t: number }> = ({ t }) => (<>
-  <div style={{ position: "absolute", left: 0, top: 0, width: 1080, height: 960, overflow: "hidden" }}>
-    <Canvas3D pos={[0.8, 0.4, 6.2]} tgt={[0, -1.6, 0]} fov={44}><Stars /><Lights />
-      <Earth pos={[0, -2.6, 0]} r={1.2} spin={t * 0.2} /><MoonBody pos={[0.3, 1.7, 0]} r={0.33} spin={t * 0.05} />
-      <mesh position={[0, -0.45, 0]}><boxGeometry args={[0.06, 2.0, 0.06]} /><meshBasicMaterial color="#fff" /></mesh><Glow pos={[0, 0.55, 0]} size={0.8} color="#FBBF24" />
-    </Canvas3D></div>
-  <div style={{ position: "absolute", left: 0, top: 960, width: 1080, height: 960, overflow: "hidden" }}>
-    <div style={{ position: "absolute", left: 0, top: -480, width: 1080, height: 1920 }}><DiamondRain t={t} o={1} /><Neptune2D t={t} zoom={0.6} noStars /></div></div>
-  <div style={{ position: "absolute", left: 0, top: 954, width: 1080, height: 12, background: "#03040a" }} />
-</>);
-const Badge: React.FC<{ n: number; label: string; color: string; top: number; p: number; win?: number }> = ({ n, label, color, top, p, win = 0 }) => (
-  <div style={{ position: "absolute", left: 50, top, display: "flex", alignItems: "center", gap: 18, opacity: p, transform: `translateX(${(1 - p) * -60}px) scale(${1 + win * 0.06})` }}>
+/* ================= OUTRO: vote ================= */
+const Badge: React.FC<{ n: number; label: string; color: string; top: number; p: number }> = ({ n, label, color, top, p }) => (
+  <div style={{ position: "absolute", left: 50, top, display: "flex", alignItems: "center", gap: 18, opacity: p, transform: `translateX(${(1 - p) * -60}px)` }}>
     <div style={{ width: 120, height: 120, borderRadius: 60, background: color, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "Montserrat", fontWeight: 900, fontSize: 76, color: "#0b0b12", boxShadow: `0 0 40px ${color}` }}>{n}</div>
     <div style={{ fontFamily: "Montserrat", fontWeight: 900, fontSize: 54, color: "#fff", textShadow: "0 4px 18px rgba(0,0,0,.9)" }}>{label}</div>
   </div>
 );
-export const Intro: React.FC<P> = ({ start }) => { const t = useT(start);
-  const b1 = useAbsSpring(W(0, "estilos") - 6, start), b2 = useAbsSpring(W(0, "estilos") + 2, start);
-  return <AbsoluteFill><Split t={t} />
-    <Badge n={1} label="3D" color={Y} top={760} p={b1} /><Badge n={2} label="ANIMAÇÃO 2D" color="#7dd3fc" top={1000} p={b2} />
-    <Title top={150}><Rise at={4} start={start}><div style={big("#fff", 78)}>2 FATOS QUE</div><div style={big(Y, 78)}>PARECEM MENTIRA</div></Rise></Title>
-  </AbsoluteFill>; };
 export const Outro: React.FC<P> = ({ start }) => { const t = useT(start);
-  const b1 = useAbsSpring(W(3, "primeiro") - 4, start), b2 = useAbsSpring(W(3, "segundo") - 4, start);
-  const cta = useAbsSpring(W(3, "comenta") - 4, start, theme.spring.bouncy);
-  return <AbsoluteFill><Split t={t} />
-    <Badge n={1} label="3D" color={Y} top={760} p={b1} /><Badge n={2} label="ANIMAÇÃO 2D" color="#7dd3fc" top={1000} p={b2} />
+  const b1 = useAbsSpring(W(2, "primeiro") - 4, start), b2 = useAbsSpring(W(2, "segundo") - 4, start);
+  return <AbsoluteFill>
+    <div style={{ position: "absolute", left: 0, top: 0, width: 1080, height: 960, overflow: "hidden" }}>
+      <Canvas3D pos={[0, -3.0, 9]} tgt={[0, -4.3, 0]} fov={44}><Stars /><Lights />
+        <Earth pos={[0, -3.6, 0]} r={0.55} spin={t * 0.2} /><MoonBody pos={[0.75, -2.05, 0]} r={0.2} spin={t * 0.05} />
+        <mesh position={[0, -2.5, 0]}><boxGeometry args={[0.025, 1.1, 0.025]} /><meshBasicMaterial color="#fff" /></mesh>
+      </Canvas3D></div>
+    <div style={{ position: "absolute", left: 0, top: 960, width: 1080, height: 960, overflow: "hidden" }}>
+      <div style={{ position: "absolute", left: 0, top: -480, width: 1080, height: 1920 }}><DiamondRain t={t} o={1} /></div></div>
+    <div style={{ position: "absolute", left: 0, top: 954, width: 1080, height: 12, background: "#03040a" }} />
+    <Badge n={1} label="3D" color={Y} top={790} p={b1} /><Badge n={2} label="ANIMAÇÃO 2D" color={BLUE} top={1010} p={b2} />
     <Title top={150}><Rise at={start + 3} start={start}><div style={big("#fff", 80)}>QUAL FICOU</div><div style={big(Y, 80)}>MELHOR?</div></Rise></Title>
-    <AbsoluteFill style={{ top: 1250, alignItems: "center", opacity: cta, transform: `scale(${0.6 + 0.4 * cta})` }}><Pill bg="#fff" size={72} glow>COMENTA 1 OU 2 👇</Pill></AbsoluteFill>
+    <Tag at={W(2, "comenta") - 4} start={start} top={1250} bg="#fff" size={72}>COMENTA 1 OU 2 👇</Tag>
   </AbsoluteFill>; };

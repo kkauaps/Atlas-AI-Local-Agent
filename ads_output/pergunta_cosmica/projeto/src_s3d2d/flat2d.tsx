@@ -38,11 +38,11 @@ export const Diamond: React.FC<{ x: number; y: number; s: number; rot?: number; 
 );
 
 /* ---------- Neptune ---------- */
-export const Neptune2D: React.FC<{ t: number; zoom?: number; noStars?: boolean }> = ({ t, zoom = 1, noStars }) => {
-  const cx = 540, cy = 1020, r = 400 * zoom;
+export const Neptune2D: React.FC<{ t: number; zoom?: number; noStars?: boolean }> = ({ t, zoom = 1, noStars }) => <Svg>{!noStars && <Stars2D t={t} />}<NeptuneBody t={t} zoom={zoom} /></Svg>;
+export const NeptuneBody: React.FC<{ t: number; zoom?: number; cy?: number }> = ({ t, zoom = 1, cy: cy0 = 1020 }) => {
+  const cx = 540, cy = cy0, r = 400 * zoom;
   const bands = [[-0.85, 0.12, "#5aa2ff"], [-0.6, 0.1, "#2f6fe0"], [-0.38, 0.14, "#6db3ff"], [-0.12, 0.09, "#2a5fd0"], [0.08, 0.16, "#4e93f5"], [0.32, 0.1, "#2350b8"], [0.52, 0.13, "#5b9cf2"], [0.76, 0.12, "#1f47a6"]] as [number, number, string][];
-  return <Svg>
-    {!noStars && <Stars2D t={t} />}
+  return <g>
     <circle cx={cx} cy={cy} r={r * 1.18} fill="#3b82f6" opacity="0.22" filter="url(#blur40)" />
     <defs><clipPath id="nep"><circle cx={cx} cy={cy} r={r} /></clipPath>
       <radialGradient id="nepB" cx="38%" cy="32%" r="80%"><stop offset="0" stopColor="#7cc0ff" /><stop offset="0.45" stopColor="#2f6fe0" /><stop offset="1" stopColor="#0b1d5c" /></radialGradient>
@@ -57,7 +57,32 @@ export const Neptune2D: React.FC<{ t: number; zoom?: number; noStars?: boolean }
       <circle cx={cx} cy={cy} r={r} fill="url(#nepS)" />
     </g>
     <circle cx={cx} cy={cy} r={r + 4} fill="none" stroke="#9fd2ff" strokeWidth="10" opacity="0.55" filter="url(#blur6)" />
-    <g transform={`translate(${cx + Math.cos(t * 0.5) * r * 1.45},${cy + Math.sin(t * 0.5) * r * 0.35})`}><circle r={24 * zoom} fill="#c9c3bb" /><circle r={24 * zoom} fill="url(#nepS)" /></g>
+  </g>;
+};
+
+/* ---------- Neptune cut open: atmosphere / mantle / core, diamonds forming and sinking ---------- */
+export const Cutaway2D: React.FC<{ t: number; open: number; form: number; fall: number }> = ({ t, open, form, fall }) => {
+  const cx = 540, cy = 930, r = 360; const a0 = -Math.PI / 2, a1 = a0 + open * Math.PI * 0.62;
+  const P = (a: number, rr: number) => `${cx + Math.cos(a) * rr} ${cy + Math.sin(a) * rr}`;
+  const wedge = (rr: number) => `M ${cx} ${cy} L ${P(a0, rr)} A ${rr} ${rr} 0 ${a1 - a0 > Math.PI ? 1 : 0} 1 ${P(a1, rr)} Z`;
+  const am = (a0 + a1) / 2;
+  const lbl = (rr: number, txt: string, c: string, k: number) => { const a = a1 + 0.12; const x = cx + Math.cos(a) * rr, y = cy + Math.sin(a) * rr;
+    return open > 0.9 && <g opacity={Math.min(1, (open - 0.9) * 10)}><line x1={x} y1={y} x2={x + 150} y2={y + 10 * k} stroke="#fff" strokeWidth="3" /><text x={x + 160} y={y + 10 * k + 12} fontFamily="Montserrat" fontWeight="900" fontSize="36" fill={c}>{txt}</text></g>; };
+  return <Svg>
+    <Stars2D t={t} n={120} />
+    <NeptuneBody t={t} zoom={r / 400} cy={cy} />
+    {open > 0.01 && <g>
+      <path d={wedge(r)} fill="#030614" />
+      <path d={wedge(r - 4)} fill="#4b8ff0" />
+      <path d={wedge(310)} fill="#1fb6c9" /><path d={wedge(310)} fill="url(#nepS)" opacity="0.25" />
+      <path d={wedge(145)} fill="#8a5a3c" /><path d={wedge(100)} fill="#b9773f" />
+      <path d={`M ${cx} ${cy} L ${P(a0, r)}`} stroke="#ffffff" strokeWidth="4" opacity="0.6" /><path d={`M ${cx} ${cy} L ${P(a1, r)}`} stroke="#ffffff" strokeWidth="4" opacity="0.6" />
+      {Array.from({ length: 16 }).map((_, i) => { if (form < (i % 8) / 8) return null;
+        const a = a0 + 0.12 + R(`ca${i}`) * (a1 - a0 - 0.24); const ph = ((fall * 1.6 + R(`cp${i}`)) % 1);
+        const rr = fall > 0 ? 285 - ph * 135 : 255 + R(`cr${i}`) * 40;
+        return <Diamond key={i} x={cx + Math.cos(a) * rr} y={cy + Math.sin(a) * rr} s={0.32} rot={a * 57 + 90} spark={Math.max(0, Math.sin(t * 5 + i))} />; })}
+      {open > 0.9 && <g opacity={Math.min(1, (open - 0.9) * 10)} transform="translate(300,1320)">{[["#4b8ff0", "ATMOSFERA"], ["#1fb6c9", "GELO QUENTE (MANTO)"], ["#b9773f", "NÚCLEO DE ROCHA"]].map(([c, n], i) => <g key={i} transform={`translate(0,${i * 50})`}><rect width="34" height="34" rx="8" fill={c} /><text x="50" y="28" fontFamily="Montserrat" fontWeight="900" fontSize="32" fill="#fff">{n}</text></g>)}</g>}
+    </g>}
   </Svg>;
 };
 
@@ -123,9 +148,9 @@ export const Lab2D: React.FC<{ t: number; fire: number; form: number }> = ({ t, 
       <circle cx="880" cy="1010" r={80 + 40 * pulse} fill="#ffd1d8" opacity={0.5 * pulse} filter="url(#blur16)" /></g>}
     <g transform="translate(880,1010)"><rect x="-70" y="-60" width="140" height="120" rx="18" fill="#cbd5e1" opacity="0.35" stroke="#e2e8f0" strokeWidth="4" />
       {Array.from({ length: 9 }).map((_, i) => form > i / 9 && <Diamond key={i} x={(R(`lx${i}`) - 0.5) * 100} y={(R(`ly${i}`) - 0.5) * 80} s={0.22} spark={Math.abs(Math.sin(t * 6 + i))} />)}</g>
+    <text x="290" y="840" textAnchor="middle" fontFamily="Montserrat" fontWeight="900" fontSize="44" fill="#fda4af">LASER</text>
+    <text x="880" y="900" textAnchor="middle" fontFamily="Montserrat" fontWeight="900" fontSize="44" fill="#e2e8f0">PLÁSTICO</text>
     <rect x="860" y="1070" width="40" height="260" fill="#334155" /><rect x="790" y="1320" width="180" height="20" rx="8" fill="#475569" />
-    <g transform="translate(640,560)"><rect width="360" height="220" rx="22" fill="#0f172a" stroke="#334155" strokeWidth="6" />
-      <path d={Array.from({ length: 40 }).map((_, i) => `${i ? "L" : "M"}${20 + i * 8} ${110 - Math.sin(i * 0.6 + t * 6) * 40 * (0.3 + fire)}`).join(" ")} fill="none" stroke="#22d3ee" strokeWidth="5" /></g>
     {fire > 0 && fire < 1 && <rect width={W} height={Hh} fill="#fff" opacity={(1 - fire) * 0.6} />}
   </Svg>;
 };
@@ -139,7 +164,6 @@ export const Bottle2D: React.FC<{ t: number; form: number }> = ({ t, form }) => 
       <ellipse cx="0" cy="40" rx="260" ry="420" fill="#38bdf8" opacity={0.1 + 0.25 * form} filter="url(#blur40)" />
       <path d="M -40 -520 h 80 v 50 c 0 40 140 80 140 180 v 560 c 0 60 -40 90 -100 90 h -160 c -60 0 -100 -30 -100 -90 v -560 c 0 -100 140 -140 140 -180 z" fill="#bfe6ff" opacity="0.22" stroke="#e0f4ff" strokeWidth="6" />
       <rect x="-52" y="-580" width="104" height="66" rx="14" fill="#3b82f6" />
-      <rect x="-150" y="-120" width="300" height="140" rx="10" fill="#22c55e" opacity="0.85" /><rect x="-150" y="-120" width="300" height="20" fill="#fff" opacity="0.25" />
       <path d="M -120 -260 v 640" stroke="#fff" strokeWidth="18" strokeLinecap="round" opacity="0.25" />
       {Array.from({ length: 34 }).map((_, i) => form > i / 34 && <Diamond key={i} x={(R(`px${i}`) - 0.5) * 280} y={60 + R(`py${i}`) * 440 - 260 + Math.sin(t * 2 + i) * 6} s={0.18 + R(`ps${i}`) * 0.16} rot={R(`pr${i}`) * 40 - 20} spark={Math.max(0, Math.sin(t * 5 + i))} />)}
     </g>
