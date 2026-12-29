@@ -10,6 +10,8 @@ import { cl } from "./cl";
 export const FPS = 30;
 export const VO = 0.35; // voice offset (s)
 export const TAIL = 1.4;
+/** background beds (nature, water, wind, drones): kept well under the voice */
+const AMB = new Set(["forest", "rain", "waves", "underwater", "windflow", "space_amb", "quake", "solarwind"]);
 const norm = (s: string) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/g, "");
 export const durationOf = (k: string) => Math.round((DATA[k].end + VO + TAIL) * FPS);
 
@@ -59,7 +61,8 @@ const Handle: React.FC = () => <div style={{ position: "absolute", top: 46, widt
 export type SceneDef = { at: (W: ReturnType<typeof useW>, G: ReturnType<typeof useG>) => number; C: React.FC<{ start: number }> };
 export type SfxDef = { at: (W: ReturnType<typeof useW>, G: ReturnType<typeof useG>) => number; src: string; vol?: number; dur?: number };
 
-const Inner: React.FC<{ k: string; scenes: SceneDef[]; sfx: SfxDef[] }> = ({ k, scenes, sfx }) => {
+const Inner: React.FC<{ k: string; scenes: SceneDef[]; sfx: SfxDef[]; stem?: string }> = ({ k, scenes, sfx, stem }) => {
+  const vV = stem === "bg" ? 0 : 1, vB = stem === "voice" ? 0 : 1;
   useFonts();
   const W = useW(), G = useG(); const total = durationOf(k);
   const cuts = [0, ...scenes.slice(1).map((s) => s.at(W, G)), total];
@@ -67,10 +70,10 @@ const Inner: React.FC<{ k: string; scenes: SceneDef[]; sfx: SfxDef[] }> = ({ k, 
   return <AbsoluteFill style={{ background: theme.colors.bg }}>
     {scenes.map((S, i) => <Sequence key={i} from={cuts[i]} durationInFrames={cuts[i + 1] - cuts[i]}><SceneFx first={i === 0} last={i === scenes.length - 1}><S.C start={cuts[i]} /></SceneFx></Sequence>)}
     <Dust n={28} /><LightLeaks cuts={cuts.slice(1, -1)} /><Captions /><Grade /><Progress total={total} /><Handle /><Grain /><Vignette />
-    <Sequence from={Math.round(VO * FPS)}><Audio src={staticFile(`e/vo/${k}.mp3`)} /></Sequence>
-    <Audio src={staticFile(`e/music/${k}.mp3`)} volume={(fr) => interpolate(fr, [0, 10, voEnd, voEnd + 10, total - 20, total], [0, 0.13, 0.13, 0.3, 0.3, 0], cl)} />
-    {cuts.slice(1, -1).map((c, i) => <Sequence key={`w${i}`} from={Math.max(0, c - 6)} durationInFrames={40}><Audio src={staticFile("e/sfx/whoosh.mp3")} volume={0.08} /></Sequence>)}
-    {sfx.map((s, i) => <Sequence key={`s${i}`} from={Math.max(0, s.at(W, G))} durationInFrames={s.dur ?? 150}><Audio src={staticFile(`e/sfx/${s.src}.mp3`)} volume={s.vol ?? 0.25} /></Sequence>)}
+    <Sequence from={Math.round(VO * FPS)}><Audio src={staticFile(`e/vo/${k}.mp3`)} volume={vV} /></Sequence>
+    <Audio src={staticFile(`e/music/${k}.mp3`)} volume={(fr) => interpolate(fr, [0, 10, voEnd, voEnd + 10, total - 20, total], [0, 0.15, 0.15, 0.32, 0.32, 0], cl) * vB} />
+    {cuts.slice(1, -1).map((c, i) => <Sequence key={`w${i}`} from={Math.max(0, c - 6)} durationInFrames={40}><Audio src={staticFile("e/sfx/whoosh.mp3")} volume={0.12 * vB} /></Sequence>)}
+    {sfx.map((s, i) => <Sequence key={`s${i}`} from={Math.max(0, s.at(W, G))} durationInFrames={s.dur ?? 150}><Audio src={staticFile(`e/sfx/${s.src}.mp3`)} volume={(fr) => (s.vol ?? 0.25) * (AMB.has(s.src) ? 0.4 : 0.8) * interpolate(fr, [0, 8, (s.dur ?? 150) - 14, s.dur ?? 150], [0, 1, 1, 0], cl) * vB} /></Sequence>)}
   </AbsoluteFill>;
 };
-export const Short: React.FC<{ k: string; scenes: SceneDef[]; sfx: SfxDef[] }> = (p) => <Ctx.Provider value={p.k}><Inner {...p} /></Ctx.Provider>;
+export const Short: React.FC<{ k: string; scenes: SceneDef[]; sfx: SfxDef[]; stem?: string }> = (p) => <Ctx.Provider value={p.k}><Inner {...p} /></Ctx.Provider>;

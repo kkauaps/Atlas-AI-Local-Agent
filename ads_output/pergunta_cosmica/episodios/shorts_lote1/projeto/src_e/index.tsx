@@ -11,6 +11,6 @@ import * as diamante from "./s_diamante";
 import * as universo from "./s_universo";
 
 const LIST: Record<string, { scenes: any; sfx: any }> = { asteroide, carrington, amazonia, terremotos, noronha, lua, diamante, universo };
-const comps = Object.fromEntries(Object.entries(LIST).map(([k, m]) => [k, () => <Short k={k} scenes={m.scenes} sfx={m.sfx} />]));
+const comps = Object.fromEntries(Object.entries(LIST).map(([k, m]) => [k, (p: any) => <Short k={k} scenes={m.scenes} sfx={m.sfx} stem={p?.stem} />]));
 const Root: React.FC = () => <>{Object.keys(LIST).map((k) => <Composition key={k} id={k} component={comps[k]} durationInFrames={durationOf(k)} fps={FPS} width={1080} height={1920} />)}</>;
 registerRoot(Root);
