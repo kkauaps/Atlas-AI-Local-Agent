@@ -60,3 +60,18 @@ A anã branca BPM 37093, a uns 50 anos-luz na constelação do Centauro, tem o n
 Fontes: Harvard-Smithsonian Center for Astrophysics (2004); Universe Today; Wikipedia (BPM 37093).
 **Comentário fixado:** Se ela fosse sua, o que você faria com esse diamante? 💎
 **Instagram/TikTok:** Existe uma estrela com núcleo de diamante quase da largura do Brasil 💎 #espaço #estrela #ciencia #curiosidades #diamante
+
+---
+
+## Extra: As 5 teorias para a origem do universo
+**Título:** Como o universo surgiu? As 5 teorias 🌌
+**Descrição:**
+1) Big Bang: há 13,8 bilhões de anos, tudo estava quente e denso e começou a se expandir. É o modelo mais aceito.
+2) Universo estacionário: eterno e sem começo. Foi abandonado depois da descoberta da radiação cósmica de fundo, em 1965.
+3) Grande ricochete (Big Bounce): um universo anterior teria encolhido e "quicado".
+4) Multiverso: o nosso seria uma bolha entre muitos universos.
+5) Flutuação quântica: tudo teria surgido de uma flutuação no vácuo quântico.
+Só o Big Bang tem evidências fortes (expansão, radiação de fundo, abundância de elementos leves). As outras ideias ainda são hipóteses.
+Fontes: NASA, "WMAP: Big Bang Cosmology"; ESA Planck (idade de 13,8 bilhões de anos); Encyclopaedia Britannica, "steady-state theory".
+**Comentário fixado:** Qual teoria você acha mais doida? 1, 2, 3, 4 ou 5? 👇
+**Instagram/TikTok:** Como o universo surgiu? A ciência tem 5 teorias, e só uma tem provas fortes 🌌 #universo #bigbang #espaço #ciencia #curiosidades
