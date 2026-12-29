@@ -1,0 +1,10 @@
+import { bundle } from "@remotion/bundler";
+import { selectComposition, renderStill } from "@remotion/renderer";
+import path from "path";
+const [id, out, frames] = process.argv.slice(2);
+const be = process.env.BE;
+const serveUrl = await bundle({ entryPoint: path.resolve("src_e/index.tsx") });
+const comp = await selectComposition({ serveUrl, id, browserExecutable: be, chromiumOptions: { gl: "angle" } });
+console.log("dur", comp.durationInFrames);
+for (const fr of frames.split(",")) await renderStill({ composition: comp, serveUrl, output: out.replace("%", fr), frame: +fr, scale: 0.4, browserExecutable: be, chromiumOptions: { gl: "angle" }, timeoutInMilliseconds: 120000, onBrowserLog: (l) => { if (l.type === "error") console.log("ERR", l.text.slice(0, 300)); } });
+console.log("ok");
